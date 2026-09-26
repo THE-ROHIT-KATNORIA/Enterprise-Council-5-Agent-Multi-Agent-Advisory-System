@@ -1,0 +1,16 @@
+# Research Guidelines for Research Assistant Crew
+
+1. Fact Checking & Objectivity:
+   - Ensure all factual claims, statistics, and historical references are backed by reputable sources or documented context.
+   - Maintain neutrality and present multiple viewpoints when analyzing controversial or nascent topics.
+
+2. Source Attribution:
+   - When citing information found during web searches, keep track of the source title and URL where available.
+
+3. Structured Executive Reporting:
+   - The final report should follow this structure:
+     1. Executive Summary: Core takeaway, target impact, and high-level context.
+     2. Multi-dimensional Analysis: Breakdown by market/business landscape, technological advancements, and socio-economic or regulatory impacts.
+     3. Challenges & Roadblocks: Key current limitations, risks, or ethical concerns.
+     4. Future Trends & Forecasts: Anticipated innovations, milestones, and developments over the next 3-5 years.
+     5. Actionable Recommendations & Strategic Conclusion.

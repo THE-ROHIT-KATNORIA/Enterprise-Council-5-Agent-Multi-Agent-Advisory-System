@@ -1,0 +1,56 @@
+{
+  // Display name for this crew
+  "name": "Enterprise_Council_Crew",
+  // Agents to include — matches agents/<name>.jsonc files
+  "agents": [
+    "internal_policy_analyst",
+    "market_scout",
+    "compliance_auditor",
+    "operational_analyst",
+    "executive_strategist"
+  ],
+  // Task definitions — executed in sequential order with inter-agent context passing
+  "tasks": [
+    {
+      "name": "internal_policy_task",
+      "description": "Using the hybrid RAG search tool, search internal company documents (IT Security Policy, HR Leave Policy, Employee Handbook, Finance) to extract all authoritative rules, restrictions, security protocols, and compliance standards relevant to: {topic}. Ensure exact policy names, section clauses, and document citations are captured.",
+      "expected_output": "An authoritative Internal Policy Dossier documenting existing corporate rules, IT security mandates, employee guidelines, and exact document citations related to {topic}.",
+      "agent": "internal_policy_analyst"
+    },
+    {
+      "name": "market_intelligence_task",
+      "description": "Perform comprehensive external web research on: {topic}. Gather market adoption statistics, vendor technical capabilities, security certifications (SOC2, ISO 27001, GDPR), pricing/licensing models, and known vulnerabilities or public controversies.",
+      "expected_output": "A detailed External Market Intelligence Dossier containing technical benchmarks, verified vendor security attestations, industry trends, and source URLs on {topic}.",
+      "agent": "market_scout"
+    },
+    {
+      "name": "security_compliance_audit_task",
+      "description": "Cross-examine the external market intelligence findings against the internal policy constraints identified for: {topic}. Rigorously analyze data governance risks, third-party code/data transmission vectors, cloud security boundaries, regulatory conflicts, and employee privacy issues.",
+      "expected_output": "A forensic Compliance & Security Audit Matrix categorizing risks by severity (Critical, High, Medium, Low), identifying specific internal policy conflicts, and prescribing required security controls.",
+      "agent": "compliance_auditor"
+    },
+    {
+      "name": "operational_impact_task",
+      "description": "Assess the organizational and operational impact of implementing or addressing {topic}. Analyze workforce training overhead, change management requirements, friction with existing employee/leave policies, and team readiness.",
+      "expected_output": "An Operational Feasibility & Human Capital Assessment detailing workforce impact, employee training requirements, policy harmonizations, and operational transition risks for {topic}.",
+      "agent": "operational_analyst"
+    },
+    {
+      "name": "executive_synthesis_task",
+      "description": "Synthesize the findings from internal policies, market research, compliance audit, and operational assessment into a definitive, board-ready Executive Decision Report on {topic}.\n\nThe report must follow this exact markdown structure:\n# Executive Decision Report: {topic}\n## 1. Executive Verdict & Core Rationale (APPROVED, CONDITIONAL APPROVAL, or REJECTED)\n## 2. Ground-Truth Internal Policy Context & Document Citations\n## 3. External Market Landscape & Technical Evaluation\n## 4. Compliance, Security & Legal Risk Matrix\n## 5. Operational Feasibility & Human Capital Impact\n## 6. Required Policy Amendments & Governance Guardrails\n## 7. Strategic 30-60-90 Day Execution Roadmap\n\nEnsure the tone is authoritative, balanced, and actionable.",
+      "expected_output": "A board-ready executive markdown dossier containing the verdict, internal policy citations, market analysis, risk matrix, operational assessment, and 30-60-90 day execution roadmap on {topic}.",
+      "output_file": "output/executive_decision_report.md",
+      "agent": "executive_strategist"
+    }
+  ],
+  // Execution process
+  "process": "sequential",
+  // Enable verbose logging during execution
+  "verbose": true,
+  // Memory persists context across tasks
+  "memory": false,
+  // Default runtime input if none supplied via CLI
+  "inputs": {
+    "topic": "Adopting AI Code Assistants (e.g. GitHub Copilot, Cursor) Across Engineering Teams"
+  }
+}
