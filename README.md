@@ -131,7 +131,7 @@ research_assistant/
 ### 1. Prerequisites
 * **Python**: `3.10` to `3.13`
 * **PostgreSQL**: Running with the `pgvector` extension installed
-* **LLM Provider**: Local Ollama (e.g. `llama3.2`), or cloud APIs (OpenAI, Gemini, Groq)
+* **LLM Provider**: Grok / Groq Cloud API (`groq/llama-3.3-70b-versatile`)
 
 ### 2. Setup Virtual Environment & Dependencies
 
@@ -155,8 +155,8 @@ cp .env.example .env
 
 | Variable | Description | Default / Example |
 |:---|:---|:---|
-| `MODEL` | LLM model identifier | `ollama/llama3.2` or `openai/gpt-4o-mini` |
-| `API_BASE` | Local model endpoint URL | `http://localhost:11434` |
+| `MODEL` | LLM model identifier | `groq/llama-3.3-70b-versatile` |
+| `GROQ_API_KEY` | Groq / Grok API Key | `your_groq_or_grok_key` |
 | `POSTGRES_HOST` | PostgreSQL server hostname | `localhost` |
 | `POSTGRES_PORT` | PostgreSQL port | `5432` |
 | `POSTGRES_DB` | LlamaIndex vector database | `katnoria_RAG` |

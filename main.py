@@ -20,13 +20,22 @@ import sys
 import time
 from dotenv import load_dotenv
 
-# Configure Windows UTF-8 console output
+# Configure Windows UTF-8 console output and credential cache
 if sys.platform.startswith("win"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
+    local_app_data = os.getenv("LOCALAPPDATA", "")
+    try:
+        if local_app_data:
+            test_path = os.path.join(local_app_data, "crewai")
+            os.makedirs(test_path, exist_ok=True)
+    except Exception:
+        cache_dir = os.path.join(os.getcwd(), ".cache")
+        os.makedirs(cache_dir, exist_ok=True)
+        os.environ["LOCALAPPDATA"] = cache_dir
 
 
 def print_banner():
@@ -47,6 +56,13 @@ def print_banner():
 
 def main():
     load_dotenv()
+
+    # Normalize Grok / Groq environment variables
+    if os.getenv("GROK_API_KEY"):
+        if not os.getenv("GROQ_API_KEY"):
+            os.environ["GROQ_API_KEY"] = os.environ["GROK_API_KEY"]
+        if not os.getenv("XAI_API_KEY"):
+            os.environ["XAI_API_KEY"] = os.environ["GROK_API_KEY"]
 
     parser = argparse.ArgumentParser(
         description="Run the Enterprise Council 5-Agent Multi-Agent Advisory System."

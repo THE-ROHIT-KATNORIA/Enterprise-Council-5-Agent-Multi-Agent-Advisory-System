@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Council &mdash; Corporate Advisory System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-sidebar: #f8fafc;
+      --bg-stage: #ffffff;
+      --border-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+      --brand: #0f172a;
+      --brand-hover: #1e293b;
+      --blue: #2563eb;
+      --blue-subtle: #eff6ff;
+      --green: #059669;
+      --green-subtle: #ecfdf5;
+      --amber: #d97706;
+      --amber-subtle: #fffbeb;
+      --radius: 6px;
+      --radius-lg: 10px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-stage);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* -------------------------------------------------------------------------
+       Left Sidebar Navigation
+       ------------------------------------------------------------------------- */
+    aside.sidebar {
+      width: 250px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .sidebar-header {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .org-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .org-logo {
+      width: 24px;
+      height: 24px;
+      background: var(--brand);
+      color: #ffffff;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: -0.5px;
+    }
+
+    .org-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .org-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .org-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-action {
+      padding: 12px 14px 8px;
+    }
+
+    .btn-new-eval {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-new-eval:hover {
+      background: var(--bg-sidebar);
+      border-color: var(--border-strong);
+    }
+
+    .kbd-tag {
+      font-size: 10.5px;
+      color: var(--text-faint);
+      font-family: var(--mono);
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .sidebar-section-title {
+      padding: 12px 16px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+      list-style: none;
+    }
+
+    .history-item {
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 2px;
+      transition: background 0.12s ease;
+    }
+
+    .history-item:hover {
+      background: #f1f5f9;
+    }
+
+    .history-item.active {
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+
+    .history-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge-status {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-status.approved { background: var(--green-subtle); color: var(--green); }
+    .badge-status.conditional { background: var(--amber-subtle); color: var(--amber); }
+    .badge-status.draft { background: #f1f5f9; color: var(--text-muted); }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* -------------------------------------------------------------------------
+       Main Canvas Stage
+       ------------------------------------------------------------------------- */
+    section.main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-stage);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.topbar {
+      height: 50px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb-target {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background: var(--bg-sidebar);
+      border-color: var(--border-strong);
+    }
+
+    /* Scrollable Document Container */
+    .document-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 32px 140px;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Document Sheet (Continuous Canvas, Not a Box) */
+    .document-sheet {
+      width: 100%;
+    }
+
+    /* Notice Banner for Deliberation Status / Alerts */
+    .notice-banner {
+      display: none;
+      background: var(--amber-subtle);
+      border: 1px solid #fde68a;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: #92400e;
+      line-height: 1.5;
+    }
+
+    /* Active Running Tracker */
+    .deliberation-tracker {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .tracker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .tracker-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pulse-point {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .tracker-timer {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tracker-steps {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .step-item {
+      flex: 1;
+      padding: 5px 8px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-faint);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.active {
+      background: var(--blue-subtle);
+      border-color: #bfdbfe;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .step-item.done {
+      background: var(--green-subtle);
+      border-color: #bbf7d0;
+      color: var(--green);
+    }
+
+    /* Document Prose Typography */
+    .document-canvas {
+      color: #1e293b;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .document-canvas h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .document-canvas h2 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      margin-top: 26px;
+      margin-bottom: 10px;
+    }
+
+    .document-canvas h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .document-canvas p {
+      margin-bottom: 14px;
+    }
+
+    .document-canvas ul, .document-canvas ol {
+      margin-bottom: 16px;
+      padding-left: 20px;
+    }
+
+    .document-canvas li {
+      margin-bottom: 4px;
+    }
+
+    .document-canvas table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13.5px;
+    }
+
+    .document-canvas th, .document-canvas td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    .document-canvas th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .document-canvas blockquote {
+      border-left: 3px solid var(--brand);
+      background: #f8fafc;
+      padding: 10px 16px;
+      margin: 16px 0;
+      color: #334155;
+      font-style: italic;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .document-canvas code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* -------------------------------------------------------------------------
+       Integrated Bottom Input Composer
+       ------------------------------------------------------------------------- */
+    footer.composer-area {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, #ffffff 80%, rgba(255, 255, 255, 0));
+      padding: 16px 32px 24px;
+      pointer-events: none;
+    }
+
+    .composer-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      pointer-events: auto;
+    }
+
+    .composer-card {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.15s ease;
+    }
+
+    .composer-card:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--brand);
+    }
+
+    .composer-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text);
+      background: transparent;
+      min-height: 44px;
+      max-height: 110px;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-faint);
+    }
+
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding-top: 7px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .select-agent {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .select-agent:hover {
+      background: #f1f5f9;
+      border-color: var(--border-strong);
+    }
+
+    .btn-run {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
+
+    .btn-run:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="org-brand">
+        <div class="org-logo">EC</div>
+        <div class="org-meta">
+          <span class="org-name">Enterprise Council</span>
+          <span class="org-subtitle">Advisory Workspace</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-action">
+      <button type="button" class="btn-new-eval" onclick="startNewSession()">
+        <span>+ New Evaluation</span>
+        <span class="kbd-tag">CMD+N</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section-title">Deliberations</div>
+
+    <ul class="history-list" id="history-list">
+      <li class="history-item active" onclick="loadHistory('2df2057d', this)">
+        <span class="history-title">AI Code Assistants Rollout</span>
+        <div class="history-meta">
+          <span>Today</span>
+          <span class="badge-status conditional">Conditional</span>
+        </div>
+      </li>
+      <li class="history-item" onclick="quickFill('Cross-Border Corporate Equipment &amp; Expense Policy')">
+        <span class="history-title">Cross-Border Hardware Policy</span>
+        <div class="history-meta">
+          <span>IT Security</span>
+          <span class="badge-status approved">Ready</span>
+        </div>
+      </li>
+      <li class="history-item" onclick="quickFill('Migrating Internal Communications to Slack Enterprise Grid')">
+        <span class="history-title">Slack Enterprise Grid</span>
+        <div class="history-meta">
+          <span>Procurement</span>
+          <span class="badge-status approved">Ready</span>
+        </div>
+      </li>
+      <li class="history-item" onclick="quickFill('Adopting Cloud SaaS for Employee Expense Management (e.g. Navan, Expensify)')">
+        <span class="history-title">SaaS Expense Management</span>
+        <div class="history-meta">
+          <span>Finance</span>
+          <span class="badge-status draft">Draft</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <span class="status-dot"></span>
+        <span>Groq LPU Active</span>
+      </div>
+      <a href="/docs" target="_blank" style="color: inherit; text-decoration: none; font-size: 11px;">API Docs</a>
+    </div>
+  </aside>
+
+  <!-- Main Canvas Stage -->
+  <section class="main-stage">
+    
+    <!-- Topbar Navigation -->
+    <header class="topbar">
+      <div class="breadcrumbs">
+        <span>Council</span>
+        <span>/</span>
+        <span class="breadcrumb-target" id="breadcrumb-title">Proposal Evaluation</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-action" onclick="copyDocument()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy</span>
+        </button>
+        <button type="button" class="btn-action" onclick="downloadDocument()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export .md</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Document Scroll Stage -->
+    <div class="document-scroll">
+      <div class="document-sheet">
+
+        <!-- Notice Banner -->
+        <div id="notice-banner" class="notice-banner"></div>
+
+        <!-- Deliberation Progress Tracker -->
+        <div id="deliberation-tracker" class="deliberation-tracker">
+          <div class="tracker-header">
+            <div class="tracker-label">
+              <span class="pulse-point"></span>
+              <span id="tracker-status-text">Council Deliberation in progress</span>
+            </div>
+            <span id="tracker-timer" class="tracker-timer">00:00</span>
+          </div>
+
+          <div class="tracker-steps">
+            <div class="step-item active" id="step-1">1. Policy RAG</div>
+            <div class="step-item" id="step-2">2. Market Scout</div>
+            <div class="step-item" id="step-3">3. Compliance</div>
+            <div class="step-item" id="step-4">4. Operations</div>
+            <div class="step-item" id="step-5">5. Executive</div>
+          </div>
+        </div>
+
+        <!-- Document Content Canvas -->
+        <article id="document-canvas" class="document-canvas"></article>
+
+      </div>
+    </div>
+
+    <!-- Anchored Input Composer -->
+    <footer class="composer-area">
+      <div class="composer-wrapper">
+        <form id="eval-form" class="composer-card">
+          
+          <textarea 
+            id="composer-input" 
+            class="composer-input" 
+            rows="1" 
+            placeholder="Enter proposal, vendor, or policy to evaluate..." 
+            required></textarea>
+
+          <div class="composer-bar">
+            <select id="agent-select" class="select-agent">
+              <option value="all" selected>All Agents (Full Council)</option>
+              <option value="internal_policy">01 Internal Policy Specialist (RAG)</option>
+              <option value="market_scout">02 Global Market Scout (Live Web)</option>
+              <option value="compliance">03 Compliance &amp; Risk Auditor</option>
+              <option value="operational">04 Operational &amp; HR Analyst</option>
+              <option value="executive">05 Executive Strategist (Verdict &amp; Roadmap)</option>
+            </select>
+
+            <button type="submit" id="btn-submit" class="btn-run">
+              <span id="btn-spinner" class="spinner" style="display: none;"></span>
+              <span id="btn-label">Evaluate</span>
+              <svg id="btn-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </footer>
+
+  </section>
+
+  <div id="toast" class="toast">Copied to clipboard</div>
+
+  <script>
+    let currentTaskId = '2df2057d';
+    let pollTimer = null;
+    let clockTimer = null;
+    let seconds = 0;
+    let currentMarkdown = '';
+
+    const input = document.getElementById('composer-input');
+    const form = document.getElementById('eval-form');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnLabel = document.getElementById('btn-label');
+    const btnArrow = document.getElementById('btn-arrow');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const tracker = document.getElementById('deliberation-tracker');
+    const trackerText = document.getElementById('tracker-status-text');
+    const trackerTimer = document.getElementById('tracker-timer');
+    const noticeBanner = document.getElementById('notice-banner');
+    const docCanvas = document.getElementById('document-canvas');
+    const breadcrumbTitle = document.getElementById('breadcrumb-title');
+
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    function quickFill(topicText) {
+      input.value = topicText;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    }
+
+    function startNewSession() {
+      tracker.style.display = 'none';
+      noticeBanner.style.display = 'none';
+      document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+      breadcrumbTitle.textContent = 'New Evaluation';
+      docCanvas.innerHTML = `
+        <h1>Advisory Council Deliberation</h1>
+        <p>Enter any corporate proposal, new technology tool, or policy change below. The advisory council cross-examines internal compliance rules, market due diligence, and legal risk to deliver an executive decision report.</p>
+        <p style="color: var(--text-muted); font-size: 13.5px;">Select <strong>All Agents</strong> for complete multi-specialist synthesis, or target an individual specialist from the selector below.</p>
+      `;
+      input.value = '';
+      input.style.height = 'auto';
+      clearInterval(pollTimer);
+      clearInterval(clockTimer);
+      setSubmitting(false);
+      input.focus();
+    }
+
+    function setSubmitting(isSubmitting) {
+      btnSubmit.disabled = isSubmitting;
+      btnSpinner.style.display = isSubmitting ? 'inline-block' : 'none';
+      btnArrow.style.display = isSubmitting ? 'none' : 'inline-block';
+      btnLabel.textContent = isSubmitting ? 'Evaluating...' : 'Evaluate';
+      input.disabled = isSubmitting;
+    }
+
+    function updateStepIndicator(sec) {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('step-' + i).className = 'step-item';
+      }
+      if (sec < 14) {
+        document.getElementById('step-1').className = 'step-item active';
+      } else if (sec < 28) {
+        document.getElementById('step-1').className = 'step-item done';
+        document.getElementById('step-2').className = 'step-item active';
+      } else if (sec < 44) {
+        document.getElementById('step-1').className = 'step-item done';
+        document.getElementById('step-2').className = 'step-item done';
+        document.getElementById('step-3').className = 'step-item active';
+      } else if (sec < 60) {
+        document.getElementById('step-1').className = 'step-item done';
+        document.getElementById('step-2').className = 'step-item done';
+        document.getElementById('step-3').className = 'step-item done';
+        document.getElementById('step-4').className = 'step-item active';
+      } else {
+        document.getElementById('step-1').className = 'step-item done';
+        document.getElementById('step-2').className = 'step-item done';
+        document.getElementById('step-3').className = 'step-item done';
+        document.getElementById('step-4').className = 'step-item done';
+        document.getElementById('step-5').className = 'step-item active';
+      }
+    }
+
+    async function loadHistory(taskId, element) {
+      if (element) {
+        document.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
+        element.classList.add('active');
+      }
+      noticeBanner.style.display = 'none';
+      tracker.style.display = 'none';
+      try {
+        const res = await fetch('/api/v1/council/report/' + taskId + '?raw_markdown=true');
+        if (res.ok) {
+          currentMarkdown = await res.text();
+          docCanvas.innerHTML = marked.parse(currentMarkdown);
+          breadcrumbTitle.textContent = 'Dossier #' + taskId;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const topic = input.value.trim();
+      const agent = document.getElementById('agent-select').value;
+      if (!topic) return;
+
+      noticeBanner.style.display = 'none';
+      tracker.style.display = 'block';
+      trackerText.textContent = 'Council Deliberation in progress...';
+      setSubmitting(true);
+
+      seconds = 0;
+      trackerTimer.textContent = '00:00';
+      clearInterval(clockTimer);
+      clockTimer = setInterval(() => {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        trackerTimer.textContent = `${mins}:${secs}`;
+        if (agent === 'all') updateStepIndicator(seconds);
+      }, 1000);
+
+      try {
+        const res = await fetch('/api/v1/council/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic: topic,
+            agent: agent,
+            async_mode: true
+          })
+        });
+
+        if (!res.ok) throw new Error(res.statusText);
+        const data = await res.json();
+        currentTaskId = data.task_id;
+
+        const list = document.getElementById('history-list');
+        const li = document.createElement('li');
+        li.className = 'history-item active';
+        li.onclick = () => loadHistory(currentTaskId, li);
+        li.innerHTML = `
+          <span class="history-title">${topic}</span>
+          <div class="history-meta">
+            <span>Just now</span>
+            <span class="badge-status conditional">In Review</span>
+          </div>
+        `;
+        document.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
+        list.insertBefore(li, list.firstChild);
+
+        clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          try {
+            const statusRes = await fetch('/api/v1/council/logs/' + currentTaskId);
+            if (statusRes.ok) {
+              const statusData = await statusRes.json();
+              if (statusData.status === 'COMPLETED' || statusData.status === 'FAILED') {
+                clearInterval(pollTimer);
+                clearInterval(clockTimer);
+                setSubmitting(false);
+                tracker.style.display = 'none';
+                loadHistory(currentTaskId, li);
+              }
+            }
+          } catch (err) {
+            console.warn(err);
+          }
+        }, 1500);
+
+      } catch (err) {
+        clearInterval(clockTimer);
+        setSubmitting(false);
+        tracker.style.display = 'none';
+        noticeBanner.textContent = 'Could not initiate deliberation. Please verify connection and try again.';
+        noticeBanner.style.display = 'block';
+      }
+    });
+
+    function copyDocument() {
+      if (!currentMarkdown) return;
+      navigator.clipboard.writeText(currentMarkdown).then(() => {
+        showToast('Document copied to clipboard');
+      });
+    }
+
+    function downloadDocument() {
+      if (!currentMarkdown) return;
+      const blob = new Blob([currentMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `executive_dossier_${currentTaskId}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadHistory('2df2057d');
+    });
+  </script>
+</body>
+</html>

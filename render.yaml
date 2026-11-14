@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: enterprise-council
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: "uvicorn server:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: MODEL
+        value: groq/openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CREWAI_TELEMETRY_OPT_OUT
+        value: "true"
+      - key: OTEL_SDK_DISABLED
+        value: "true"
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_PORT
+        value: "5432"
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_SSLMODE
+        value: require

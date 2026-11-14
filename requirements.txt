@@ -1,0 +1,23 @@
+# ==========================================
+# Enterprise Council — Production Dependencies
+# ==========================================
+
+# Core FastAPI & ASGI Web Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.10.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.9
+
+# Multi-Agent Framework & LLM
+crewai>=1.15.21
+crewai-tools>=1.15.21
+litellm>=1.109.1
+
+# PostgreSQL & PGVector RAG Integration
+psycopg2-binary>=2.9.9
+pgvector>=0.3.0
+
+# HTTP & Web Search
+requests>=2.31.0
+duckduckgo-search>=6.0.0

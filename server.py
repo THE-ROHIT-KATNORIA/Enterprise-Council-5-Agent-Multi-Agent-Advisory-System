@@ -15,6 +15,7 @@ Endpoints:
 """
 
 import os
+import re
 import sys
 import time
 import uuid
@@ -24,18 +25,63 @@ from typing import Dict, List, Optional
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-# Ensure UTF-8 console output
+# Ensure UTF-8 console output and credential cache
 if sys.platform.startswith("win"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
+    local_app_data = os.getenv("LOCALAPPDATA", "")
+    try:
+        if local_app_data:
+            test_path = os.path.join(local_app_data, "crewai")
+            os.makedirs(test_path, exist_ok=True)
+    except Exception:
+        cache_dir = os.path.join(os.getcwd(), ".cache")
+        os.makedirs(cache_dir, exist_ok=True)
+        os.environ["LOCALAPPDATA"] = cache_dir
 
 load_dotenv()
+
+# Configure LiteLLM for Groq: auto-retry on rate limit and drop unsupported parameters
+try:
+    import litellm
+    litellm.drop_params = True
+    _orig_completion = litellm.completion
+
+    def _auto_retry_completion(*args, **kwargs):
+        for attempt in range(8):
+            try:
+                return _orig_completion(*args, **kwargs)
+            except Exception as e:
+                err_str = str(e)
+                if "rate limit" in err_str.lower() and attempt < 7:
+                    wait_sec = 25.0
+                    if "try again in" in err_str:
+                        try:
+                            wait_sec = float(err_str.split("try again in")[1].split("s")[0].strip()) + 2.0
+                        except Exception:
+                            pass
+                    print(f"[RateLimit] Waiting {wait_sec:.1f}s before retry attempt {attempt + 1}/8...")
+                    time.sleep(wait_sec)
+                    continue
+                raise e
+
+    litellm.completion = _auto_retry_completion
+except Exception:
+    pass
+
+# Normalize Grok / Groq environment variables
+if os.getenv("GROK_API_KEY"):
+    if not os.getenv("GROQ_API_KEY"):
+        os.environ["GROQ_API_KEY"] = os.environ["GROK_API_KEY"]
+    if not os.getenv("XAI_API_KEY"):
+        os.environ["XAI_API_KEY"] = os.environ["GROK_API_KEY"]
 
 # FastAPI App setup
 app = FastAPI(
@@ -56,6 +102,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Static frontend assets
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+if os.path.exists(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+@app.get("/", include_in_schema=False)
+def serve_index():
+    index_path = os.path.join(STATIC_DIR, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    return {"message": "Enterprise Council API. Navigate to /docs for Swagger UI."}
+
 # In-memory task registry (persists during process lifetime)
 TASK_REGISTRY: Dict[str, dict] = {}
 
@@ -69,13 +127,15 @@ class CouncilRunRequest(BaseModel):
 
     topic: str = Field(
         ...,
-        example="Adopting Cloud SaaS for Employee Expense Management",
         description="The corporate technology, vendor, or policy proposal to evaluate.",
     )
     department: Optional[str] = Field(
         default=None,
-        example="IT",
         description="Optional department filter: 'IT', 'HR', 'Finance', or 'ALL'.",
+    )
+    agent: Optional[str] = Field(
+        default=None,
+        description="Optional agent selection: 'all', 'internal_policy', 'market_scout', 'compliance', 'operational', 'executive'.",
     )
     async_mode: bool = Field(
         default=True,
@@ -112,7 +172,7 @@ class HealthResponse(BaseModel):
 # Background Execution Worker
 # ==============================================================================
 
-def execute_council_job(task_id: str, topic: str, department: Optional[str]):
+def execute_council_job(task_id: str, topic: str, department: Optional[str], agent: Optional[str] = None):
     """Background worker that runs the CrewAI multi-agent council."""
     from crewai.project.crew_loader import load_crew
 
@@ -127,14 +187,46 @@ def execute_council_job(task_id: str, topic: str, department: Optional[str]):
         if department:
             inputs["department"] = department
 
+        # If a single agent is selected, filter tasks to run just that agent
+        if agent and agent != "all":
+            filtered = []
+            for t in crew.tasks:
+                r_name = str(getattr(t.agent, "role", "")).lower()
+                t_name = str(getattr(t, "name", "")).lower()
+                if agent.lower() in r_name or agent.lower() in t_name:
+                    filtered.append(t)
+            if filtered:
+                crew.tasks = filtered
+
         # Unique report path per task
         report_filename = f"output/report_{task_id}.md"
         os.makedirs("output", exist_ok=True)
         if crew.tasks:
             crew.tasks[-1].output_file = report_filename
 
-        # Run CrewAI deliberation
-        result = crew.kickoff(inputs=inputs)
+        # Run CrewAI deliberation with live log streaming
+        class LogStream:
+            def __init__(self, tid, original):
+                self.tid = tid
+                self.original = original
+
+            def write(self, s):
+                self.original.write(s)
+                cleaned = re.sub(r'\x1b\[[0-9;]*m', '', s).strip()
+                if cleaned and self.tid in TASK_REGISTRY:
+                    TASK_REGISTRY[self.tid].setdefault("logs", []).append(cleaned)
+
+            def flush(self):
+                self.original.flush()
+
+        logger = LogStream(task_id, sys.stdout)
+        orig_stdout = sys.stdout
+        sys.stdout = logger
+        try:
+            result = crew.kickoff(inputs=inputs)
+        finally:
+            sys.stdout = orig_stdout
+
         result_text = str(result)
 
         # Also copy to the main output file
@@ -153,11 +245,22 @@ def execute_council_job(task_id: str, topic: str, department: Optional[str]):
 
     except Exception as exc:
         elapsed = time.time() - start_time
+        err_msg = str(exc)
+        if "rate limit" in err_msg.lower():
+            err_doc = (
+                "### Advisory Notice: Temporary Rate Limit\n\n"
+                "The AI inference provider reached its per-minute token quota. "
+                "The advisory council will automatically retry in a few moments.\n\n"
+                "**Recommended Action**: Please wait 30 seconds before submitting another request."
+            )
+        else:
+            err_doc = f"### Advisory Notice\n\nThe deliberation could not complete: {err_msg[:180]}"
         TASK_REGISTRY[task_id].update({
             "status": "FAILED",
             "completed_at": datetime.now().isoformat(),
             "execution_time_seconds": round(elapsed, 2),
-            "error": str(exc),
+            "error": err_doc,
+            "result": err_doc,
         })
 
 
@@ -170,7 +273,7 @@ def get_health():
     """Health check returning system and database configuration status."""
     return HealthResponse(
         status="ONLINE",
-        model=os.getenv("MODEL", "ollama/llama3.2"),
+        model=os.getenv("MODEL", "groq/openai/gpt-oss-20b"),
         postgres_host=os.getenv("POSTGRES_HOST", "localhost"),
         postgres_db=os.getenv("POSTGRES_DB", "katnoria_RAG"),
         rag_tool_configured=True,
@@ -214,16 +317,17 @@ def start_deliberation(request: CouncilRunRequest, background_tasks: BackgroundT
         "error": None,
         "report_preview": None,
         "result": None,
+        "logs": [],
     }
 
     if request.async_mode:
         background_tasks.add_task(
-            execute_council_job, task_id, request.topic, request.department
+            execute_council_job, task_id, request.topic, request.department, request.agent
         )
         return TaskStatusResponse(**TASK_REGISTRY[task_id])
     else:
         # Synchronous execution
-        execute_council_job(task_id, request.topic, request.department)
+        execute_council_job(task_id, request.topic, request.department, request.agent)
         return TaskStatusResponse(**TASK_REGISTRY[task_id])
 
 
@@ -241,6 +345,20 @@ def get_task_status(task_id: str):
     return TaskStatusResponse(**TASK_REGISTRY[task_id])
 
 
+@app.get("/api/v1/council/logs/{task_id}", tags=["Council Operations"])
+def get_task_logs(task_id: str):
+    """Retrieve real-time deliberation logs for a task."""
+    if task_id not in TASK_REGISTRY:
+        raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
+    task = TASK_REGISTRY[task_id]
+    return {
+        "task_id": task_id,
+        "status": task.get("status", "PENDING"),
+        "logs": task.get("logs", []),
+        "execution_time_seconds": task.get("execution_time_seconds"),
+    }
+
+
 @app.get("/api/v1/council/report/{task_id}", tags=["Council Operations"])
 def get_task_report(
     task_id: str,
@@ -256,7 +374,7 @@ def get_task_report(
         raise HTTPException(status_code=404, detail=f"Task '{task_id}' not found.")
 
     task = TASK_REGISTRY[task_id]
-    if task["status"] != "COMPLETED":
+    if task["status"] not in ("COMPLETED", "FAILED"):
         raise HTTPException(
             status_code=400,
             detail=f"Task '{task_id}' is not complete yet (Current status: {task['status']}).",
@@ -283,7 +401,8 @@ def get_task_report(
 if __name__ == "__main__":
     import uvicorn
 
+    host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", 8000))
-    print(f"🚀 Starting Enterprise Council FastAPI Server on http://127.0.0.1:{port}")
-    print(f"📖 Interactive Swagger Docs available at http://127.0.0.1:{port}/docs")
-    uvicorn.run("server:app", host="127.0.0.1", port=port, reload=False)
+    print(f"🚀 Starting Enterprise Council FastAPI Server on http://{host}:{port}")
+    print(f"📖 Interactive Swagger Docs available at http://{host}:{port}/docs")
+    uvicorn.run("server:app", host=host, port=port, reload=False)
