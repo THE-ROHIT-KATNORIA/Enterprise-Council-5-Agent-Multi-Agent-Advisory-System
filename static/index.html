@@ -685,7 +685,10 @@
         <span class="status-dot"></span>
         <span>Groq LPU Active</span>
       </div>
-      <a href="/docs" target="_blank" style="color: inherit; text-decoration: none; font-size: 11px;">API Docs</a>
+      <div style="display: flex; gap: 8px;">
+        <a href="javascript:void(0)" onclick="configureBackend()" title="Configure Backend URL" style="color: inherit; text-decoration: none; font-size: 11px;">API Host</a>
+        <a href="/docs" id="api-docs-link" target="_blank" style="color: inherit; text-decoration: none; font-size: 11px;">Docs</a>
+      </div>
     </div>
   </aside>
 
@@ -788,6 +791,30 @@
     let seconds = 0;
     let currentMarkdown = '';
 
+    function getApiBase() {
+      const stored = localStorage.getItem('council_backend_url');
+      if (stored) return stored.trim().replace(/\/+$/, '');
+      if (window.location.hostname.includes('vercel.app')) {
+        return 'https://enterprise-council.onrender.com';
+      }
+      return '';
+    }
+
+    let API_BASE = getApiBase();
+
+    function configureBackend() {
+      const current = API_BASE || window.location.origin;
+      const url = prompt("Enter your Render Backend API URL (e.g. https://enterprise-council.onrender.com):", current);
+      if (url !== null) {
+        const cleaned = url.trim().replace(/\/+$/, '');
+        localStorage.setItem('council_backend_url', cleaned);
+        API_BASE = cleaned;
+        const docsLink = document.getElementById('api-docs-link');
+        if (docsLink) docsLink.href = (API_BASE || '') + '/docs';
+        showToast('Backend URL updated');
+      }
+    }
+
     const input = document.getElementById('composer-input');
     const form = document.getElementById('eval-form');
     const btnSubmit = document.getElementById('btn-submit');
@@ -880,7 +907,7 @@
       noticeBanner.style.display = 'none';
       tracker.style.display = 'none';
       try {
-        const res = await fetch('/api/v1/council/report/' + taskId + '?raw_markdown=true');
+        const res = await fetch((API_BASE || '') + '/api/v1/council/report/' + taskId + '?raw_markdown=true');
         if (res.ok) {
           currentMarkdown = await res.text();
           docCanvas.innerHTML = marked.parse(currentMarkdown);
@@ -914,7 +941,7 @@
       }, 1000);
 
       try {
-        const res = await fetch('/api/v1/council/run', {
+        const res = await fetch((API_BASE || '') + '/api/v1/council/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -945,7 +972,7 @@
         clearInterval(pollTimer);
         pollTimer = setInterval(async () => {
           try {
-            const statusRes = await fetch('/api/v1/council/logs/' + currentTaskId);
+            const statusRes = await fetch((API_BASE || '') + '/api/v1/council/logs/' + currentTaskId);
             if (statusRes.ok) {
               const statusData = await statusRes.json();
               if (statusData.status === 'COMPLETED' || statusData.status === 'FAILED') {
