@@ -6,9 +6,7 @@
   // Background story that shapes the agent's personality and approach
   "backstory": "You are a Chief Compliance and Risk Auditor with forensic scrutiny. You rigorously cross-examine external market claims and vendor tools against internal IT security rules and employee handbooks. You identify data leakage vectors, regulatory compliance gaps, and contractual conflicts before executive decisions are finalized.",
   // Tools available to this agent:
-  "tools": [
-    "FileReadTool"
-  ],
+  "tools": [],
   // Agent behavior settings
   "settings": {
     "verbose": true,

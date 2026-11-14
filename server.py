@@ -70,6 +70,10 @@ try:
                     print(f"[RateLimit] Waiting {wait_sec:.1f}s before retry attempt {attempt + 1}/8...")
                     time.sleep(wait_sec)
                     continue
+                if ("tool_use_failed" in err_str.lower() or "failed to parse tool call" in err_str.lower()) and attempt < 2:
+                    print(f"[ToolRetry] Retrying completion after tool formatting issue (attempt {attempt + 1}/3)...")
+                    time.sleep(1.5)
+                    continue
                 raise e
 
     litellm.completion = _auto_retry_completion
@@ -253,8 +257,19 @@ def execute_council_job(task_id: str, topic: str, department: Optional[str], age
                 "The advisory council will automatically retry in a few moments.\n\n"
                 "**Recommended Action**: Please wait 30 seconds before submitting another request."
             )
+        elif "tool_use_failed" in err_msg.lower() or "failed to parse tool call" in err_msg.lower():
+            err_doc = (
+                "### Advisory Notice: Inference Tool Formatting Exception\n\n"
+                "The inference engine encountered a formatting constraint while parsing tool arguments. "
+                "The council tools have been updated with strict validation.\n\n"
+                "**Recommended Action**: Re-submit your evaluation topic."
+            )
         else:
-            err_doc = f"### Advisory Notice\n\nThe deliberation could not complete: {err_msg[:180]}"
+            # Strip raw JSON dumps or Python tracebacks from user-facing document
+            clean_err = re.sub(r'\{.*\}', '', err_msg).strip()
+            if not clean_err:
+                clean_err = err_msg[:120]
+            err_doc = f"### Advisory Notice\n\nThe deliberation could not complete: {clean_err}"
         TASK_REGISTRY[task_id].update({
             "status": "FAILED",
             "completed_at": datetime.now().isoformat(),

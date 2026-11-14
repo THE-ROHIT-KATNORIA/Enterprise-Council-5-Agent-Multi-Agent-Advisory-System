@@ -8,8 +8,7 @@
   // Tools available to this agent:
   // "custom:llamaindex_rag" executes tools/llamaindex_rag.py
   "tools": [
-    "custom:llamaindex_rag",
-    "FileReadTool"
+    "custom:llamaindex_rag"
   ],
   // Agent behavior settings
   "settings": {

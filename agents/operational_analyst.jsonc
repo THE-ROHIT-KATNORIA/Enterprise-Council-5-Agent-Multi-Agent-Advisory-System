@@ -6,9 +6,7 @@
   // Background story that shapes the agent's personality and approach
   "backstory": "You are an Operations and Human Capital Strategist specializing in enterprise workflow transitions. You understand that corporate transformations succeed or fail based on operational adoption, training capacity, and employee policy harmony. You evaluate practical implementation friction, workforce capacity, and resource overhead.",
   // Tools available to this agent:
-  "tools": [
-    "FileReadTool"
-  ],
+  "tools": [],
   // Agent behavior settings
   "settings": {
     "verbose": true,
