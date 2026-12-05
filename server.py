@@ -48,7 +48,11 @@ if sys.platform.startswith("win"):
 
 load_dotenv()
 
-# Configure LiteLLM for Groq: auto-retry on rate limit and drop unsupported parameters
+from tools.llm_env import DEFAULT_GEMINI_MODEL, configure_gemini_env, is_rate_limit_error
+
+configure_gemini_env()
+
+# Configure LiteLLM for Gemini: auto-retry on rate limit and drop unsupported parameters
 try:
     import litellm
     litellm.drop_params = True
@@ -60,13 +64,17 @@ try:
                 return _orig_completion(*args, **kwargs)
             except Exception as e:
                 err_str = str(e)
-                if "rate limit" in err_str.lower() and attempt < 7:
+                if is_rate_limit_error(err_str) and attempt < 7:
                     wait_sec = 25.0
                     if "try again in" in err_str:
                         try:
                             wait_sec = float(err_str.split("try again in")[1].split("s")[0].strip()) + 2.0
                         except Exception:
                             pass
+                    elif "retry in" in err_str.lower():
+                        match = re.search(r"retry in\s+(\d+(?:\.\d+)?)s", err_str, re.IGNORECASE)
+                        if match:
+                            wait_sec = float(match.group(1)) + 2.0
                     print(f"[RateLimit] Waiting {wait_sec:.1f}s before retry attempt {attempt + 1}/8...")
                     time.sleep(wait_sec)
                     continue
@@ -79,13 +87,6 @@ try:
     litellm.completion = _auto_retry_completion
 except Exception:
     pass
-
-# Normalize Grok / Groq environment variables
-if os.getenv("GROK_API_KEY"):
-    if not os.getenv("GROQ_API_KEY"):
-        os.environ["GROQ_API_KEY"] = os.environ["GROK_API_KEY"]
-    if not os.getenv("XAI_API_KEY"):
-        os.environ["XAI_API_KEY"] = os.environ["GROK_API_KEY"]
 
 # FastAPI App setup
 app = FastAPI(
@@ -250,7 +251,7 @@ def execute_council_job(task_id: str, topic: str, department: Optional[str], age
     except Exception as exc:
         elapsed = time.time() - start_time
         err_msg = str(exc)
-        if "rate limit" in err_msg.lower():
+        if is_rate_limit_error(err_msg):
             err_doc = (
                 "### Advisory Notice: Temporary Rate Limit\n\n"
                 "The AI inference provider reached its per-minute token quota. "
@@ -288,7 +289,7 @@ def get_health():
     """Health check returning system and database configuration status."""
     return HealthResponse(
         status="ONLINE",
-        model=os.getenv("MODEL", "groq/openai/gpt-oss-20b"),
+        model=os.getenv("MODEL", DEFAULT_GEMINI_MODEL),
         postgres_host=os.getenv("POSTGRES_HOST", "localhost"),
         postgres_db=os.getenv("POSTGRES_DB", "katnoria_RAG"),
         rag_tool_configured=True,
@@ -418,6 +419,7 @@ if __name__ == "__main__":
 
     host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", 8000))
-    print(f"🚀 Starting Enterprise Council FastAPI Server on http://{host}:{port}")
-    print(f"📖 Interactive Swagger Docs available at http://{host}:{port}/docs")
+    display_host = "127.0.0.1" if host == "0.0.0.0" else host
+    print(f"🚀 Starting Enterprise Council FastAPI Server on http://{display_host}:{port}")
+    print(f"📖 Interactive Swagger Docs available at http://{display_host}:{port}/docs")
     uvicorn.run("server:app", host=host, port=port, reload=False)

@@ -91,13 +91,17 @@ class LlamaIndexRAGTool(BaseTool):
             if not host:
                 return None
 
+            sslmode = os.getenv("POSTGRES_SSLMODE")
+            if not sslmode:
+                sslmode = "prefer" if host in ("localhost", "127.0.0.1") else "require"
+
             conn = psycopg2.connect(
                 host=host,
                 port=os.getenv("POSTGRES_PORT", 5432),
                 dbname=os.getenv("POSTGRES_DB", "neondb"),
                 user=os.getenv("POSTGRES_USER", "neondb_owner"),
                 password=os.getenv("POSTGRES_PASSWORD", ""),
-                sslmode=os.getenv("POSTGRES_SSLMODE", "require"),
+                sslmode=sslmode,
                 connect_timeout=6,
             )
             cur = conn.cursor()

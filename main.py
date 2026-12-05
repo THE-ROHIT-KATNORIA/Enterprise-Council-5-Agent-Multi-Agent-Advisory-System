@@ -57,12 +57,9 @@ def print_banner():
 def main():
     load_dotenv()
 
-    # Normalize Grok / Groq environment variables
-    if os.getenv("GROK_API_KEY"):
-        if not os.getenv("GROQ_API_KEY"):
-            os.environ["GROQ_API_KEY"] = os.environ["GROK_API_KEY"]
-        if not os.getenv("XAI_API_KEY"):
-            os.environ["XAI_API_KEY"] = os.environ["GROK_API_KEY"]
+    from tools.llm_env import configure_gemini_env
+
+    configure_gemini_env()
 
     parser = argparse.ArgumentParser(
         description="Run the Enterprise Council 5-Agent Multi-Agent Advisory System."

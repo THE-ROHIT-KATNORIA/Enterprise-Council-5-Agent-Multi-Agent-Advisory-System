@@ -43,8 +43,8 @@ This repository is pre-configured for deployment on [Render](https://render.com)
    | Key | Value | Description |
    |---|---|---|
    | `PYTHON_VERSION` | `3.11.9` | Ensures Python 3.11 runtime |
-   | `MODEL` | `groq/openai/gpt-oss-20b` | High-speed cloud LLM on Groq |
-   | `GROQ_API_KEY` | `your_groq_api_key` | Your Groq API Key |
+   | `MODEL` | `gemini/gemini-3.5-flash-lite` | Google Gemini AI Studio model |
+   | `GEMINI_API_KEY` | `your_gemini_ai_studio_api_key` | Your Google AI Studio API Key |
    | `CREWAI_TELEMETRY_OPT_OUT` | `true` | Disables telemetry prompts |
    | `OTEL_SDK_DISABLED` | `true` | Disables tracing overhead |
    | `POSTGRES_HOST` | `ep-steep-base-bbfmskha.c-15.us-east-1.aws.neon.tech` | Neon DB Host |
@@ -63,7 +63,7 @@ This repository is pre-configured for deployment on [Render](https://render.com)
 Because this repo includes a `render.yaml` file:
 1. In Render Dashboard, click **New +** -> **Blueprint**.
 2. Connect your GitHub repository.
-3. Render will read `render.yaml` automatically, set up the web service, and prompt you to input the secret keys (`GROQ_API_KEY`, `POSTGRES_PASSWORD`).
+3. Render will read `render.yaml` automatically, set up the web service, and prompt you to input the secret keys (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`).
 4. Click **Apply**.
 
 ---

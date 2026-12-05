@@ -11,8 +11,8 @@ services:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: MODEL
-        value: groq/openai/gpt-oss-20b
-      - key: GROQ_API_KEY
+        value: gemini/gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
         sync: false
       - key: CREWAI_TELEMETRY_OPT_OUT
         value: "true"
